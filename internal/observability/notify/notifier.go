@@ -23,6 +23,7 @@ import (
 	"github.com/nicholas-fedor/watchtower/internal/observability/notify/legacy/gotify"
 	"github.com/nicholas-fedor/watchtower/internal/observability/notify/legacy/msteams"
 	"github.com/nicholas-fedor/watchtower/internal/observability/notify/legacy/slack"
+	"github.com/nicholas-fedor/watchtower/internal/observability/notify/legacy/wechat"
 	notifyConfig "github.com/nicholas-fedor/watchtower/internal/settings/config/notify"
 )
 
@@ -87,6 +88,14 @@ func NewNotifier(log *zerolog.Logger, cfg notifyConfig.Notify) (*Notifier, error
 		return nil, err
 	}
 
+	var wechatClient directNotifier
+	if slices.Contains(cfg.LegacyTypes, wechat.Type) {
+		wechatClient, err = wechat.New(cfg.Legacy.WechatParams)
+		if err != nil {
+			return nil, fmt.Errorf("create %q notification config: %w", wechat.Type, err)
+		}
+	}
+
 	delay := getDelay(cfg)
 
 	// Use report template when enabled, otherwise use legacy template.
@@ -126,6 +135,7 @@ func NewNotifier(log *zerolog.Logger, cfg notifyConfig.Notify) (*Notifier, error
 		delay,
 	)
 	notifier.splitByContainer = cfg.SplitByContainer
+	notifier.wechat = wechatClient
 
 	return notifier, nil
 }
@@ -144,7 +154,8 @@ func NewNotifier(log *zerolog.Logger, cfg notifyConfig.Notify) (*Notifier, error
 // Returns:
 //   - []string: Shoutrrr URLs ready for output or notification use.
 //   - error: Non-nil when Shoutrrr rejects a URL or a legacy notification type
-//     cannot be converted. The conversion error names the type.
+//     cannot be converted. Direct WeChat Work application notifications cannot
+//     be converted to a Shoutrrr URL.
 //
 // TODO: Remove BuildURLs after the v2 release.
 //
@@ -153,6 +164,10 @@ func BuildURLs(log *zerolog.Logger, cfg notifyConfig.Notify) ([]string, error) {
 	if log == nil {
 		nop := zerolog.Nop()
 		log = &nop
+	}
+
+	if slices.Contains(cfg.LegacyTypes, wechat.Type) {
+		return nil, errors.New("WeChat Work application notifications cannot be converted to a Shoutrrr URL")
 	}
 
 	_, urls, err := newSender(log, cfg)
@@ -217,7 +232,8 @@ func templateData(log *zerolog.Logger, hostname, titleTag, emailSubjectTag strin
 type legacyURLFunc func(log *zerolog.Logger, legacy notifyConfig.Legacy) (string, error)
 
 // legacyURLFuncs maps legacy notification type names to their URL conversions.
-// The shoutrrr type has no entry. The conversion skips it before the lookup.
+// The shoutrrr and wechat types have no URL conversion. They are skipped before
+// the lookup; wechat is sent directly through the WeChat Work API.
 //
 //nolint:staticcheck // SA1019: legacy notification types until v2.
 var legacyURLFuncs = map[string]legacyURLFunc{
@@ -234,8 +250,8 @@ var legacyURLFuncs = map[string]legacyURLFunc{
 //
 // Parameters:
 //   - log: Logger for diagnostics.
-//   - notificationTypes: Legacy type names (email, slack, msteams, gotify). The
-//     shoutrrr type is skipped.
+//   - notificationTypes: Legacy type names (email, slack, msteams, gotify,
+//     wechat). The shoutrrr and wechat types are skipped.
 //   - legacy: Per-type settings for deprecated notifiers.
 //
 // Returns:
@@ -261,7 +277,7 @@ func convertLegacyNotifiers(
 			Msg("Processing legacy notification types")
 
 		for _, notificationType := range notificationTypes {
-			if notificationType == shoutrrrType {
+			if notificationType == shoutrrrType || notificationType == wechat.Type {
 				continue
 			}
 
@@ -437,7 +453,8 @@ func getTitle(log *zerolog.Logger, hostname, tag string) string {
 //   - notificationTypes: List of notification type strings to check.
 func LogLegacyDeprecationWarnings(log *zerolog.Logger, notificationTypes []string) {
 	for _, notificationType := range notificationTypes {
-		if _, isLegacy := legacyURLFuncs[notificationType]; !isLegacy {
+		_, isLegacy := legacyURLFuncs[notificationType]
+		if !isLegacy && notificationType != wechat.Type {
 			continue
 		}
 

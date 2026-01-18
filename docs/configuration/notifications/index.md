@@ -354,6 +354,26 @@ Environment Variable: WATCHTOWER_NOTIFICATION_GOTIFY_TLS_SKIP_VERIFY
 
 !!! Warning "Deprecated: Use `disabletls=yes` query parameter in the `gotify://` URL instead."
 
+### WeChat Work
+
+#### WeChat Work Parameters
+
+Sends notifications through a WeChat Work application. Provide the Corp ID, Corp secret,
+recipient user ID and application Agent ID as comma-separated values, in that order.
+Add `wechat` to `WATCHTOWER_NOTIFICATIONS` or `--notifications` to enable this notifier.
+
+```text
+            Argument: --notification-wechat-params
+Environment Variable: WATCHTOWER_NOTIFICATION_WECHAT_PARAMS
+                Type: String
+             Default: None
+```
+
+!!! Warning "Deprecated"
+    For a WeChat Work group webhook bot, use the `wecom://KEY` Shoutrrr URL with
+    `--notification-url` instead. A group webhook bot is separate from application
+    credentials configured by this option.
+
 ### Microsoft Teams
 
 #### Microsoft Teams Hook

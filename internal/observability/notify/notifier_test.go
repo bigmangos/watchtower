@@ -766,6 +766,19 @@ func TestNewSender_AcceptsGotifyURLFromFileExpansion(t *testing.T) {
 	assert.Equal(t, cfg.URLs, urls)
 }
 
+func TestBuildURLs_WechatApplicationCannotBeConverted(t *testing.T) {
+	t.Parallel()
+
+	urls, err := BuildURLs(newTestLogger(t), notifyConfig.Notify{
+		LegacyTypes: []string{"wechat"},
+		Legacy: notifyConfig.Legacy{
+			WechatParams: "corp-id,corp-secret,user-id,42",
+		},
+	})
+	require.ErrorContains(t, err, "cannot be converted")
+	assert.Nil(t, urls)
+}
+
 // TestNewSender_LogsShoutrrrRecordsAtTheirLevel verifies that newSender gives
 // Shoutrrr a loop-safe logger. A Shoutrrr warning is a warn entry that is not
 // notified. The logger service's text is still logged without a level. Both

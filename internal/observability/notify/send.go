@@ -153,7 +153,7 @@ func sendNotifications(notifier *Notifier) {
 				Str("notification_type", shoutrrrType).
 				Msg("Calling Router.Send with message")
 
-			processSendErrors(notifier, notifier.sender.Send(msg, notifier.params))
+			sendMessage(notifier, msg)
 		case <-notifier.stop:
 			// Shutdown mode: drain all remaining messages from the channel
 			log.Debug().Msg("Shutdown signal received, draining remaining messages without delay")
@@ -187,7 +187,7 @@ func sendNotifications(notifier *Notifier) {
 						Str("notification_type", shoutrrrType).
 						Msg("Calling Router.Send with message during shutdown")
 
-					processSendErrors(notifier, notifier.sender.Send(msg, notifier.params))
+					sendMessage(notifier, msg)
 				default:
 					// Channel is empty, all messages drained
 					log.Debug().Msg("All remaining messages drained during shutdown")
@@ -196,6 +196,21 @@ func sendNotifications(notifier *Notifier) {
 				}
 			}
 		}
+	}
+}
+
+// sendMessage delivers a message through Shoutrrr and any configured direct notifier.
+func sendMessage(notifier *Notifier, message string) {
+	processSendErrors(notifier, notifier.sender.Send(message, notifier.params))
+	if notifier.wechat == nil {
+		return
+	}
+
+	if err := notifier.wechat.Send(message); err != nil {
+		notifier.ll().Warn().
+			Err(err).
+			Str("service", "wechat").
+			Msg("Failed to send WeChat notification")
 	}
 }
 

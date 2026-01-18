@@ -717,6 +717,7 @@ func TestLoadNotify(t *testing.T) {
 		"--notification-gotify-url", "https://gotify.example",
 		"--notification-gotify-token", "g-tok",
 		"--notification-gotify-tls-skip-verify",
+		"--notification-wechat-params", "corp-id,corp-secret,user-id,42",
 	)
 
 	got := loadNotify(values)
@@ -751,6 +752,7 @@ func TestLoadNotify(t *testing.T) {
 	assert.Equal(t, "https://gotify.example", got.Legacy.GotifyURL)
 	assert.Equal(t, "g-tok", got.Legacy.GotifyToken)
 	assert.True(t, got.Legacy.GotifyTLSSkipVerify)
+	assert.Equal(t, "corp-id,corp-secret,user-id,42", got.Legacy.WechatParams)
 }
 
 func TestLoadLogging(t *testing.T) {

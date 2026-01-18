@@ -27,6 +27,11 @@ type router interface {
 	Send(message string, params *shoutrrrTypes.Params) []error
 }
 
+// directNotifier sends a message outside the Shoutrrr router.
+type directNotifier interface {
+	Send(message string) error
+}
+
 // Notifier sends notifications through Shoutrrr.
 //
 // It receives log events as a [zerolog.Hook] and queues them. A send renders
@@ -66,6 +71,8 @@ type Notifier struct {
 
 	// splitByContainer sends a check request's notifications one per container.
 	splitByContainer bool
+	// wechat sends notifications through a configured WeChat Work application.
+	wechat directNotifier
 
 	logLevel zerolog.Level // Minimum log level for notifications.
 }
@@ -94,6 +101,9 @@ func (n *Notifier) GetNames() []string {
 	names := make([]string, len(n.urls))
 	for i, u := range n.urls {
 		names[i] = getScheme(u)
+	}
+	if n.wechat != nil {
+		names = append(names, "wechat")
 	}
 
 	return names
