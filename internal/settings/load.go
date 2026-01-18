@@ -701,6 +701,7 @@ func loadNotify(values *flagValues) notify.Notify {
 			GotifyURL:           values.String("notification-gotify-url"),
 			GotifyToken:         values.String("notification-gotify-token"),
 			GotifyTLSSkipVerify: values.Bool("notification-gotify-tls-skip-verify"),
+			WechatParams:        values.String("notification-wechat-params"),
 		},
 	}
 }

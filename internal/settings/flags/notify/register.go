@@ -238,6 +238,14 @@ func Specs() []spec.FlagSpec {
 			Help:       "The MSTeams WebHook URL to send notifications to",
 		},
 		{
+			Name:       "notification-wechat-params",
+			Kind:       spec.KindString,
+			Default:    "",
+			EnvKeys:    []string{"WATCHTOWER_NOTIFICATION_WECHAT_PARAMS"},
+			Deprecated: "Use --notification-url with a wecom:// URL for a webhook bot.",
+			Help:       "Comma-separated WeChat Work Corp ID, secret, recipient and agent ID",
+		},
+		{
 			Name:       "notification-gotify-url",
 			Kind:       spec.KindString,
 			Default:    "",

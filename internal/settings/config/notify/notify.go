@@ -25,7 +25,7 @@ type Notify struct {
 	EmailSubjectTag string
 	// URLs are Shoutrrr notification service URLs (--notification-url / WATCHTOWER_NOTIFICATION_URL).
 	URLs []string
-	// LegacyTypes are deprecated notification type names: email, slack, msteams, gotify
+	// LegacyTypes are deprecated notification type names: email, slack, msteams, gotify, wechat
 	// (--notifications / WATCHTOWER_NOTIFICATIONS). Prefer Shoutrrr URLs instead.
 	LegacyTypes []string
 	// Legacy holds deprecated per-type notification settings used only when LegacyTypes is set.
@@ -94,4 +94,7 @@ type Legacy struct {
 	EmailTLSSkipVerify bool
 	// GotifyTLSSkipVerify skips Gotify TLS verification (--notification-gotify-tls-skip-verify).
 	GotifyTLSSkipVerify bool
+	// WechatParams contains the WeChat Work Corp ID, secret, recipient and agent ID
+	// (--notification-wechat-params), in that order, comma-separated.
+	WechatParams string
 }
