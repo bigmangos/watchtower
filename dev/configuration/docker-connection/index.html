@@ -24,7 +24,7 @@
       
       
       <link rel="icon" href="../../assets/media/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -32,10 +32,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -948,6 +948,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recreating_containers_on_podman" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recreating Containers on Podman
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2574,6 +2585,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../advanced-features/compose-jobs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compose Jobs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../advanced-features/lifecycle-hooks/" class="md-nav__link">
         
   
@@ -2907,6 +2946,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#recreating_containers_on_podman" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recreating Containers on Podman
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3013,6 +3063,50 @@ Use <code>none</code> if CPU limits are causing issues and you prefer no limits 
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>nickfedor/watchtower<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--cpu-copy-mode<span class="w"> </span>none
 </code></pre></div>
+<h2 id="recreating_containers_on_podman">Recreating Containers on Podman<a class="headerlink" href="#recreating_containers_on_podman" title="Permanent link">&para;</a></h2>
+<p>Watchtower talks to Podman through its Docker-compatible API. It recreates a container from what that API reports, so a setting the API does not carry is lost on recreation.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Why it is lost</th>
+<th>After recreation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timezone (<code>--tz</code>)</td>
+<td>It exists only in Podman's own API</td>
+<td>The image's timezone</td>
+</tr>
+<tr>
+<td>Umask (<code>--umask</code>)</td>
+<td>It exists only in Podman's own API</td>
+<td>The OCI runtime's default umask, normally <code>0022</code></td>
+</tr>
+<tr>
+<td>A <code>k8s-file</code> log driver and its options, such as <code>max-size</code></td>
+<td>The API reports the driver as <code>json-file</code> and leaves out its options</td>
+<td><code>json-file</code> without those options, so the log size limit falls back to <code>log_size_max</code> in <code>containers.conf</code> (unlimited by default)</td>
+</tr>
+<tr>
+<td>Podman metadata, such as <code>CreateCommand</code> and the systemd notify mode</td>
+<td>It is not part of the Docker API</td>
+<td>Not set</td>
+</tr>
+<tr>
+<td>A static IP address set with <code>--ip</code> or <code>--ip6</code>, or with <code>ipv4_address</code> or <code>ipv6_address</code> in Compose</td>
+<td>Podman does not report it</td>
+<td>A new address from the network, except that Podman 5.8 keeps the IPv4 address</td>
+</tr>
+</tbody>
+</table>
+<p>To work around these losses:</p>
+<ul>
+<li>Set the timezone through the <code>TZ</code> environment variable, which Watchtower keeps on recreation and which takes effect when the image or application reads it.</li>
+<li>Let other containers reach the container by its name, which Podman resolves for containers on the same bridge network unless the network was created with <code>--disable-dns</code>. Clients outside that network can use a published port.</li>
+<li>Manage the container with a Podman Quadlet that sets <code>AutoUpdate=registry</code> and the <code>com.centurylinklabs.watchtower.enable=false</code> label, so that <code>podman auto-update</code> updates it instead of Watchtower. Podman recreates the container from the unit, which keeps every setting above.</li>
+</ul>
 
 
 
@@ -3035,7 +3129,7 @@ Use <code>none</code> if CPU limits are causing issues and you prefer no limits 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 14, 2026 14:36:11 UTC"><span class="timeago" datetime="2026-07-14T14:36:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 14, 2026 14:36:11 UTC">2026-07-14</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 16:46:00 UTC"><span class="timeago" datetime="2026-11-23T16:46:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 16:46:00 UTC">2026-11-23</span>
   </span>
 
     
@@ -3117,10 +3211,10 @@ Use <code>none</code> if CPU limits are causing issues and you prefer no limits 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "toc.follow", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": ["latest", "dev"], "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "toc.follow", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": ["latest", "dev"], "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../js/timeago.min.js"></script>
       

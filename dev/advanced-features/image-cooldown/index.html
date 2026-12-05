@@ -24,7 +24,7 @@
       
       
       <link rel="icon" href="../../assets/media/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -32,10 +32,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2593,6 +2593,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#reaching_the_pull_limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reaching the Pull Limit
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2754,6 +2765,34 @@
     
   
     Copy Files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compose-jobs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compose Jobs
   
 
     
@@ -3198,6 +3237,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#reaching_the_pull_limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reaching the Pull Limit
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3388,13 +3438,13 @@ When set, the label value takes precedence over the global configuration.</p>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="nt">labels</span><span class="p">:</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">            </span><span class="nt">com.centurylinklabs.watchtower.cooldown-delay</span><span class="p">:</span><span class="w"> </span><span class="s">"48h"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="c1"># ...</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><span class="filename">docker run</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>--label<span class="o">=</span>com.centurylinklabs.watchtower.cooldown-delay<span class="o">=</span><span class="s2">"48h"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>nginx
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--label<span class="o">=</span>com.centurylinklabs.watchtower.cooldown-delay<span class="o">=</span><span class="s2">"48h"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>nginx
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -3407,7 +3457,7 @@ When set, the label value takes precedence over the global configuration.</p>
 <div class="highlight"><span class="filename">Disable cooldown for this container</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">LABEL</span><span class="w"> </span>com.centurylinklabs.watchtower.cooldown-delay<span class="o">=</span><span class="s2">"0"</span>
 </code></pre></div>
 <div class="admonition note">
-<p class="admonition-title">If a container's cooldown label cannot be parsed as a valid duration, Watchtower falls back to the global cooldown value and logs a warning.</p>
+<p class="admonition-title">If a container's cooldown label cannot be parsed as a valid duration, Watchtower falls back to the global cooldown value. It logs a warning the first time it reads the label for that container, and logs later reads at debug level.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">No-Pull Precedence</p>
@@ -3533,11 +3583,17 @@ If you rely on cooldown as a supply-chain defense, ensure that no-pull mode is n
     class A,B,D,E,F,G,H step
     class C decision</code></pre>
 <ol>
-<li><strong>Manifest fetch</strong>: Watchtower sends a <code>GET</code> request to <code>/v2/&lt;image&gt;/manifests/&lt;tag&gt;</code> with <code>Accept</code> headers covering both OCI and Docker manifest formats.</li>
+<li><strong>Manifest fetch</strong>: Watchtower sends a <code>GET</code> request to <code>/v2/IMAGE/manifests/TAG</code> with <code>Accept</code> headers covering both OCI and Docker manifest formats.</li>
 <li><strong>Platform selection</strong>: For multi-platform images (manifest lists or OCI indexes), Watchtower selects the manifest matching the runtime OS and architecture. Cross-platform monitoring can be configured via <code>WATCHTOWER_COOLDOWN_PLATFORM_OS</code> and <code>WATCHTOWER_COOLDOWN_PLATFORM_ARCH</code>. For ARM images with multiple variants (e.g., <code>v7</code>, <code>v8</code>), specify <code>WATCHTOWER_COOLDOWN_PLATFORM_VARIANT</code> to disambiguate.</li>
-<li><strong>Config blob fetch</strong>: The manifest's config digest is used to fetch <code>/v2/&lt;image&gt;/blobs/&lt;digest&gt;</code>. This is a small JSON document (typically &lt;15 KB).</li>
+<li><strong>Config blob fetch</strong>: The manifest's config digest is used to fetch <code>/v2/IMAGE/blobs/DIGEST</code>. This is a small JSON document (typically &lt;15 KB).</li>
 <li><strong>Timestamp extraction</strong>: The <code>created</code> field from the config JSON is parsed as the image creation time.</li>
 </ol>
+<p>These requests include the following values:</p>
+<ul>
+<li><em><code>IMAGE</code></em>: the image repository, such as <code>library/nginx</code></li>
+<li><em><code>TAG</code></em>: the image tag</li>
+<li><em><code>DIGEST</code></em>: the config digest from the manifest</li>
+</ul>
 <p>No image layers are downloaded during this process.</p>
 <p><strong>Supported registries:</strong></p>
 <ul>
@@ -3684,6 +3740,15 @@ The cooldown age check uses <code>GET</code> requests for manifests, which do co
 <h5 id="practical_impact">Practical Impact<a class="headerlink" href="#practical_impact" title="Permanent link">&para;</a></h5>
 <p>Users running Watchtower against Docker Hub with many monitored containers or short polling intervals should be aware that each stale image detected during a cooldown window consumes one or two pulls.
 Authenticating with a Docker Hub account raises the limit from 100 to 200 pulls, and paid tiers have unlimited pulls.</p>
+<h5 id="reaching_the_pull_limit">Reaching the Pull Limit<a class="headerlink" href="#reaching_the_pull_limit" title="Permanent link">&para;</a></h5>
+<p>Over the limit, Docker Hub responds with a <code>429</code> whose message reads "You have reached your pull rate limit" and gives no time to wait.
+The limit holds for the rest of its six-hour window, so Watchtower does not retry within the cycle:</p>
+<ul>
+<li>The container is marked <strong>Failed</strong> for the cycle.</li>
+<li>One warning naming the container is logged and included in log-based notifications.</li>
+<li>The next scheduled run checks the container again.</li>
+</ul>
+<p>Docker Hub's abuse rate limit returns a plain <code>429 Too Many Requests</code> instead, which Watchtower handles as described in <a href="#handling_a_429_response">Handling a 429 Response</a>.</p>
 <h4 id="github_container_registry_ghcrio">GitHub Container Registry (ghcr.io)<a class="headerlink" href="#github_container_registry_ghcrio" title="Permanent link">&para;</a></h4>
 <p>GHCR does not publish Docker Hub-style pull quotas. Requests for a public org's packages draw from one undocumented token bucket per org, observed as <code>allowed: 44000/minute</code> with a sub-millisecond <code>retry-after</code>. The same bucket serves <code>lscr.io/linuxserver/*</code> images, which Watchtower remaps to <code>ghcr.io</code> for digest checks and authentication.</p>
 <div class="admonition important">
@@ -3718,6 +3783,30 @@ Authenticating with a Docker Hub account raises the limit from 100 to 200 pulls,
 </tr>
 </tbody>
 </table>
+<p>After a <code>429</code>, Watchtower also paces later requests to that registry so they cannot empty the bucket again in a burst. Pacing depends on whether the <code>429</code> advertised a rate:</p>
+<table>
+<thead>
+<tr>
+<th><code>429</code> advertised a rate</th>
+<th>For 3 minutes after the wait</th>
+<th>Afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yes, one request per 30 seconds or faster</td>
+<td>One request at a time, at the advertised rate</td>
+<td>The advertised rate, with bursts up to its budget</td>
+</tr>
+<tr>
+<td>No, or a slower rate, with no earlier rate in use</td>
+<td>One request per <code>retry-after</code> wait, held between 100ms and 30 seconds, or 100ms when the <code>429</code> sent none</td>
+<td>Not paced</td>
+</tr>
+</tbody>
+</table>
+<p>A registry that already has a rate from an earlier <code>429</code> keeps it when a later <code>429</code> advertises none or a slower one.</p>
+<p>A rate slower than one request per 30 seconds is not used for pacing. Docker Hub has been observed sending <code>RateLimit-Limit: 100;w=3600</code>, which Watchtower reads as 100 requests per 3600 seconds, or 36 seconds per request. Pacing at that rate would hold every later request to the registry for longer than Watchtower honors a wait, including the version checks that Docker Hub does not count as pulls.</p>
 <p>Retries within a cycle are logged at debug so they do not become notifications. When the retry window is exhausted:</p>
 <ul>
 <li>The container is marked <strong>Failed</strong> for the cycle.</li>
@@ -3828,7 +3917,7 @@ The output varies depending on the outcome:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="October 10, 2026 17:48:16 UTC"><span class="timeago" datetime="2026-10-10T17:48:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="October 10, 2026 17:48:16 UTC">2026-10-10</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 18, 2026 11:43:51 UTC"><span class="timeago" datetime="2026-11-18T11:43:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 18, 2026 11:43:51 UTC">2026-11-18</span>
   </span>
 
     
@@ -3910,10 +3999,10 @@ The output varies depending on the outcome:</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "toc.follow", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": ["latest", "dev"], "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "toc.follow", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": ["latest", "dev"], "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../js/timeago.min.js"></script>
       
